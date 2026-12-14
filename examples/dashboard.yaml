@@ -1,0 +1,19 @@
+# Beispiel-Dashboard (Ansicht "Morgen") - YAML-Modus oder "Rohkonfigurationseditor".
+# Ersetze "max" durch den Namen des Kindes (Entity-IDs im Entwicklerwerkzeug prüfen).
+title: Morgen
+path: morgen
+cards:
+  - type: custom:morgen-card
+    entity: sensor.max_status
+    title: Schulranzen
+    ring_minutes: 60        # Länge des Countdown-Rings
+
+  # Stundenplan der Suite im Rolling-Modus: zeigt heute/morgen und die nächsten Tage.
+  # Feinheiten (Tage, Farben ...) am besten im visuellen Editor der Card einstellen.
+  - type: custom:stundenplan-card
+    source_type: entity
+    source_entity: sensor.stundenplan24_week_rows_ha   # <- dein Wochensensor
+    view_mode: rolling
+    days_ahead: 2
+    highlight_today: true
+    highlight_current: true

@@ -1,0 +1,196 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Kind hinzufügen",
+        "description": "Pro Kind wird ein eigenes Morgen-Dashboard angelegt. Regeln, Checkliste und Wochentags-Zeiten stellst du danach unter „Konfigurieren“ ein.",
+        "data": {
+          "name": "Name des Kindes",
+          "departure": "Abfahrtszeit",
+          "schedule_entity": "Stundenplan-Sensor (optional)"
+        },
+        "data_description": {
+          "departure": "Standard-Abfahrtszeit. Später jederzeit über die Zeit-Entität im Dashboard änderbar.",
+          "schedule_entity": "Wochensensor der stundenplan-suite oder ein JSON-Sensor. Ohne Sensor funktionieren nur Wochentags-Regeln."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Für dieses Kind gibt es bereits ein Morgen-Dashboard."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Morgen-Dashboard",
+        "menu_options": {
+          "general": "Allgemein & Stundenplan-Quelle",
+          "times": "Abfahrtszeiten je Wochentag",
+          "items": "Dauerhafte Checkliste",
+          "add_rule": "Regel hinzufügen (z. B. Sportbeutel)",
+          "remove_rule": "Regeln entfernen",
+          "finish": "Speichern und schließen"
+        }
+      },
+      "general": {
+        "title": "Allgemein",
+        "data": {
+          "schedule_entity": "Stundenplan-Sensor",
+          "schedule_attribute": "Attribut mit den Stunden",
+          "free_calendar": "Kalender für freie Tage",
+          "school_days": "Schultage",
+          "evening_switch": "Umschalten auf den nächsten Schultag ab",
+          "warn_minutes": "Gelb ab (Minuten vor Abfahrt)",
+          "urgent_minutes": "Rot ab (Minuten vor Abfahrt)",
+          "auto_departure": "Abfahrt automatisch aus dem Stundenplan berechnen",
+          "travel_minutes": "Wegzeit",
+          "buffer_minutes": "Puffer"
+        },
+        "data_description": {
+          "schedule_entity": "Wochensensor der stundenplan-suite oder JSON-Sensor. Leer lassen, wenn nur Wochentags-Regeln genutzt werden.",
+          "schedule_attribute": "Nur nötig, wenn die Stunden nicht automatisch gefunden werden. Name des Sensor-Attributs.",
+          "free_calendar": "Kalender, der nur schulfreie Tage enthält (Ferien, Brückentage). Diese Tage werden übersprungen.",
+          "evening_switch": "Ab dieser Uhrzeit zeigt das Dashboard den nächsten Schultag, damit abends schon gepackt werden kann.",
+          "auto_departure": "Abfahrt = erste nicht ausgefallene Stunde − Wegzeit − Puffer. Fällt zurück auf die feste Zeit, wenn keine Startzeiten vorliegen."
+        }
+      },
+      "times": {
+        "title": "Abfahrtszeiten je Wochentag",
+        "description": "Leer lassen = Standard-Abfahrtszeit.",
+        "data": {
+          "wd0": "Montag",
+          "wd1": "Dienstag",
+          "wd2": "Mittwoch",
+          "wd3": "Donnerstag",
+          "wd4": "Freitag"
+        }
+      },
+      "items": {
+        "title": "Dauerhafte Checkliste",
+        "description": "Ein Punkt pro Zeile. Diese Punkte stehen jeden Schultag auf der Liste.",
+        "data": {
+          "items": "Punkte"
+        }
+      },
+      "add_rule": {
+        "title": "Regel hinzufügen",
+        "description": "Ein Punkt erscheint automatisch, wenn das Fach im Stundenplan steht (und nicht ausfällt) und/oder wenn es einer der gewählten Wochentage ist. Mehrere Fächer mit Komma trennen, z. B. „Sport, Sp“.",
+        "data": {
+          "name": "Was muss mit?",
+          "subjects": "Fach (optional)",
+          "weekdays": "Wochentage (optional)",
+          "parity": "Kalenderwoche",
+          "skip_if_cancelled": "Nicht anzeigen, wenn die Stunde ausfällt",
+          "icon": "Symbol"
+        },
+        "data_description": {
+          "subjects": "Vollständiger Fachname, Groß-/Kleinschreibung egal. Ohne Fach gilt die Regel nur nach Wochentag.",
+          "icon": "mdi-Symbol, z. B. mdi:bag-personal"
+        }
+      },
+      "remove_rule": {
+        "title": "Regeln entfernen",
+        "data": {
+          "rules": "Regeln"
+        }
+      }
+    },
+    "error": {
+      "name_required": "Bitte einen Namen eingeben.",
+      "no_trigger": "Bitte mindestens ein Fach oder einen Wochentag angeben."
+    }
+  },
+  "selector": {
+    "weekday": {
+      "options": {
+        "0": "Montag",
+        "1": "Dienstag",
+        "2": "Mittwoch",
+        "3": "Donnerstag",
+        "4": "Freitag",
+        "5": "Samstag",
+        "6": "Sonntag"
+      }
+    },
+    "parity": {
+      "options": {
+        "any": "Jede Woche",
+        "even": "Nur gerade Kalenderwochen",
+        "odd": "Nur ungerade Kalenderwochen"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "remaining": {
+        "name": "Restzeit"
+      },
+      "departure": {
+        "name": "Abfahrt"
+      },
+      "status": {
+        "name": "Status",
+        "state": {
+          "ok": "Genug Zeit",
+          "soon": "Bald Abfahrt",
+          "urgent": "Jetzt los",
+          "departed": "Abfahrtszeit erreicht",
+          "off": "Keine Schule"
+        }
+      },
+      "extras": {
+        "name": "Zusätzlich mitnehmen"
+      }
+    },
+    "binary_sensor": {
+      "complete": {
+        "name": "Ranzen komplett"
+      }
+    },
+    "switch": {
+      "skip": {
+        "name": "Keine Schule"
+      }
+    },
+    "time": {
+      "departure_time": {
+        "name": "Abfahrtszeit"
+      }
+    },
+    "todo": {
+      "checklist": {
+        "name": "Schulranzen"
+      }
+    }
+  },
+  "services": {
+    "set_departure_override": {
+      "name": "Abfahrtszeit für den Tag ändern",
+      "description": "Setzt für den angezeigten Schultag eine andere Abfahrtszeit. Ohne Zeit wird die Änderung zurückgenommen.",
+      "fields": {
+        "time": {
+          "name": "Uhrzeit",
+          "description": "Neue Abfahrtszeit."
+        }
+      }
+    },
+    "add_item": {
+      "name": "Einmaligen Punkt hinzufügen",
+      "description": "Fügt einen Punkt hinzu, der nur für einen Tag gilt.",
+      "fields": {
+        "text": {
+          "name": "Text",
+          "description": "Was muss mit?"
+        },
+        "date": {
+          "name": "Datum",
+          "description": "Standard: der angezeigte Schultag."
+        }
+      }
+    },
+    "clear_checked": {
+      "name": "Haken zurücksetzen",
+      "description": "Setzt alle Haken der Checkliste zurück."
+    }
+  }
+}

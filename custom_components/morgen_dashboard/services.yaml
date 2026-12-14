@@ -1,0 +1,33 @@
+set_departure_override:
+  target:
+    entity:
+      integration: morgen_dashboard
+      domain: sensor
+  fields:
+    time:
+      required: false
+      example: "09:30:00"
+      selector:
+        time:
+
+add_item:
+  target:
+    entity:
+      integration: morgen_dashboard
+      domain: sensor
+  fields:
+    text:
+      required: true
+      example: "Elternbrief abgeben"
+      selector:
+        text:
+    date:
+      required: false
+      selector:
+        date:
+
+clear_checked:
+  target:
+    entity:
+      integration: morgen_dashboard
+      domain: sensor

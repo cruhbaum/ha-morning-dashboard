@@ -1,0 +1,14 @@
+{
+  "domain": "morgen_dashboard",
+  "name": "Morgen-Dashboard",
+  "version": "0.1.0",
+  "documentation": "https://github.com/CHANGE-ME/morgen_dashboard",
+  "issue_tracker": "https://github.com/CHANGE-ME/morgen_dashboard/issues",
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": ["http", "frontend", "todo"],
+  "after_dependencies": ["calendar"],
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "requirements": []
+}

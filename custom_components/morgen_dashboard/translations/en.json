@@ -1,0 +1,181 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add child",
+        "description": "One Morning Dashboard per child. Rules, checklist and weekday times are set under “Configure”.",
+        "data": {
+          "name": "Child's name",
+          "departure": "Departure time",
+          "schedule_entity": "Timetable sensor (optional)"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "This child already has a Morning Dashboard."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Morning Dashboard",
+        "menu_options": {
+          "general": "General & timetable source",
+          "times": "Departure times per weekday",
+          "items": "Permanent checklist",
+          "add_rule": "Add rule (e.g. gym bag)",
+          "remove_rule": "Remove rules",
+          "finish": "Save and close"
+        }
+      },
+      "general": {
+        "title": "General",
+        "data": {
+          "schedule_entity": "Timetable sensor",
+          "schedule_attribute": "Attribute holding the lessons",
+          "free_calendar": "Calendar of days off",
+          "school_days": "School days",
+          "evening_switch": "Switch to next school day from",
+          "warn_minutes": "Yellow from (minutes before departure)",
+          "urgent_minutes": "Red from (minutes before departure)",
+          "auto_departure": "Derive departure from timetable",
+          "travel_minutes": "Travel time",
+          "buffer_minutes": "Buffer"
+        }
+      },
+      "times": {
+        "title": "Departure times per weekday",
+        "description": "Leave empty to use the default.",
+        "data": {
+          "wd0": "Monday",
+          "wd1": "Tuesday",
+          "wd2": "Wednesday",
+          "wd3": "Thursday",
+          "wd4": "Friday"
+        }
+      },
+      "items": {
+        "title": "Permanent checklist",
+        "description": "One item per line.",
+        "data": {
+          "items": "Items"
+        }
+      },
+      "add_rule": {
+        "title": "Add rule",
+        "description": "An item appears when the subject is on the timetable (and not cancelled) and/or on the chosen weekdays. Separate subjects with commas.",
+        "data": {
+          "name": "What to bring?",
+          "subjects": "Subject (optional)",
+          "weekdays": "Weekdays (optional)",
+          "parity": "Calendar week",
+          "skip_if_cancelled": "Hide when the lesson is cancelled",
+          "icon": "Icon"
+        }
+      },
+      "remove_rule": {
+        "title": "Remove rules",
+        "data": {
+          "rules": "Rules"
+        }
+      }
+    },
+    "error": {
+      "name_required": "Please enter a name.",
+      "no_trigger": "Please give at least one subject or weekday."
+    }
+  },
+  "selector": {
+    "weekday": {
+      "options": {
+        "0": "Monday",
+        "1": "Tuesday",
+        "2": "Wednesday",
+        "3": "Thursday",
+        "4": "Friday",
+        "5": "Saturday",
+        "6": "Sunday"
+      }
+    },
+    "parity": {
+      "options": {
+        "any": "Every week",
+        "even": "Even calendar weeks only",
+        "odd": "Odd calendar weeks only"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "remaining": {
+        "name": "Time remaining"
+      },
+      "departure": {
+        "name": "Departure"
+      },
+      "status": {
+        "name": "Status",
+        "state": {
+          "ok": "Plenty of time",
+          "soon": "Leaving soon",
+          "urgent": "Go now",
+          "departed": "Departure time reached",
+          "off": "No school"
+        }
+      },
+      "extras": {
+        "name": "Extra items"
+      }
+    },
+    "binary_sensor": {
+      "complete": {
+        "name": "Bag complete"
+      }
+    },
+    "switch": {
+      "skip": {
+        "name": "No school"
+      }
+    },
+    "time": {
+      "departure_time": {
+        "name": "Departure time"
+      }
+    },
+    "todo": {
+      "checklist": {
+        "name": "School bag"
+      }
+    }
+  },
+  "services": {
+    "set_departure_override": {
+      "name": "Change departure time for the day",
+      "description": "Sets a different departure time for the displayed school day. Without a time the change is removed.",
+      "fields": {
+        "time": {
+          "name": "Time",
+          "description": "New departure time."
+        }
+      }
+    },
+    "add_item": {
+      "name": "Add one-off item",
+      "description": "Adds an item that only applies for one day.",
+      "fields": {
+        "text": {
+          "name": "Text",
+          "description": "What to bring?"
+        },
+        "date": {
+          "name": "Date",
+          "description": "Default: the displayed school day."
+        }
+      }
+    },
+    "clear_checked": {
+      "name": "Reset ticks",
+      "description": "Clears all ticks on the checklist."
+    }
+  }
+}

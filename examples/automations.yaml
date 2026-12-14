@@ -1,0 +1,43 @@
+# Beispiel-Automationen (ersetze "max" durch den Namen des Kindes).
+
+# 1) Erinnerung, wenn der Ranzen 10 Minuten vor Abfahrt noch nicht komplett ist
+- alias: "Ranzen-Erinnerung Max"
+  triggers:
+    - trigger: numeric_state
+      entity_id: sensor.max_restzeit
+      below: 11
+  conditions:
+    - condition: state
+      entity_id: binary_sensor.max_ranzen_komplett
+      state: "off"
+    - condition: state            # nur am Schultag selbst, nicht am Vorabend
+      entity_id: sensor.max_status
+      state: ["soon", "urgent"]
+  actions:
+    - action: notify.notify       # oder tts.speak auf einem Lautsprecher im Flur
+      data:
+        title: "Schulranzen"
+        message: >
+          Noch {{ states('sensor.max_restzeit') }} Minuten bis zur Abfahrt.
+          Es fehlt noch etwas im Ranzen!
+
+# 2) Einmal pro Schultag: Vorabend-Hinweis, was zusätzlich eingepackt werden muss
+- alias: "Vorabend-Hinweis Max"
+  triggers:
+    - trigger: time
+      at: "18:30:00"
+  conditions:
+    - condition: numeric_state
+      entity_id: sensor.max_zusatzlich_mitnehmen
+      above: 0
+  actions:
+    - action: notify.notify
+      data:
+        message: >
+          Für {{ state_attr('sensor.max_zusatzlich_mitnehmen', 'for') }}:
+          {{ state_attr('sensor.max_zusatzlich_mitnehmen', 'names') }}
+
+# 3) Heute später los (z. B. 1. Stunde fällt aus), per Aktion setzen
+# action: morgen_dashboard.set_departure_override
+# target: { entity_id: sensor.max_status }
+# data:   { time: "09:30:00" }
