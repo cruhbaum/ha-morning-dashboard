@@ -48,9 +48,9 @@ nicht eingetragen werden. Nach dem ersten Start einmal den Browser-Cache leeren 
 | Dauerhafte Checkliste | ein Punkt pro Zeile |
 | Regel hinzufügen | Auslöser über Fach und/oder Wochentag |
 | Regeln entfernen | |
-| Speichern und schließen | |
+| Fertig | schließt den Dialog |
 
-Änderungen gelten erst nach **Speichern und schließen**.
+Jede Änderung wird sofort gespeichert und übernommen. Der Dialog kann jederzeit geschlossen werden.
 
 ### Regeln
 

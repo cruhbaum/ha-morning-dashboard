@@ -202,3 +202,23 @@ async def test_card_is_registered_and_autoloaded(hass, setup):
     card = Path(__file__).parent.parent / "custom_components" / "morgen_dashboard" / "frontend" / "morgen-card.js"
     assert card.is_file() and "customElements.define" in card.read_text()
     assert any("morgen_dashboard/morgen-card.js" in u for u in hass.data[DATA_EXTRA_MODULE_URL].urls)
+
+
+async def test_options_saved_even_if_dialog_is_closed(hass, freezer):
+    """Regression: zwei Regeln nacheinander, Dialog dazwischen/danach ohne 'Fertig' geschlossen."""
+    await hass.config.async_set_time_zone("Europe/Berlin")
+    freezer.move_to("2026-12-16 05:30:00+00:00")  # Mittwoch
+    r = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+    r = await hass.config_entries.flow.async_configure(r["flow_id"], {"name": "Max", "departure": "07:30:00"})
+    entry = r["result"]
+    await hass.async_block_till_done()
+    for name in ("Sportbeutel", "Blockflöte"):
+        flow = await hass.config_entries.options.async_init(entry.entry_id)   # jedes Mal neu geöffnet
+        flow = await hass.config_entries.options.async_configure(flow["flow_id"], {"next_step_id": "add_rule"})
+        await hass.config_entries.options.async_configure(
+            flow["flow_id"], {"name": name, "weekdays": ["2"], "parity": "any", "skip_if_cancelled": True})
+        hass.config_entries.options.async_abort(flow["flow_id"])             # Dialog ohne "Fertig" geschlossen
+        await hass.async_block_till_done()
+    assert [r["name"] for r in entry.options["rules"]] == ["Sportbeutel", "Blockflöte"]
+    status = hass.states.get(er.async_get(hass).async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_status"))
+    assert [i["text"] for i in status.attributes["items"] if i["kind"] == "auto"] == ["Sportbeutel", "Blockflöte"]

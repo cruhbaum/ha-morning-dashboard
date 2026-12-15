@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 from typing import Any
 from uuid import uuid4
 
@@ -120,6 +121,16 @@ class MorgenOptionsFlow(OptionsFlow):
             self._options = {**DEFAULT_OPTIONS, **self.config_entry.options}
         return self._options
 
+    def _save(self) -> None:
+        """Übernimmt Änderungen sofort, damit nichts verloren geht, wenn der Dialog geschlossen wird."""
+        self.hass.config_entries.async_update_entry(
+            self.config_entry, options=copy.deepcopy(self.options)
+        )
+
+    async def _back_to_menu(self) -> ConfigFlowResult:
+        self._save()
+        return await self.async_step_init()
+
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         return self.async_show_menu(
             step_id="init",
@@ -145,7 +156,7 @@ class MorgenOptionsFlow(OptionsFlow):
             opts[CONF_AUTO_DEPARTURE] = bool(user_input[CONF_AUTO_DEPARTURE])
             opts[CONF_TRAVEL_MINUTES] = int(user_input[CONF_TRAVEL_MINUTES])
             opts[CONF_BUFFER_MINUTES] = int(user_input[CONF_BUFFER_MINUTES])
-            return await self.async_step_init()
+            return await self._back_to_menu()
 
         def sv(key: str) -> dict[str, Any]:
             return {"suggested_value": opts.get(key)}
@@ -180,7 +191,7 @@ class MorgenOptionsFlow(OptionsFlow):
             opts[CONF_WEEKDAY_TIMES] = {
                 str(day): user_input[f"wd{day}"] for day in range(5) if user_input.get(f"wd{day}")
             }
-            return await self.async_step_init()
+            return await self._back_to_menu()
         schema = vol.Schema(
             {
                 vol.Optional(f"wd{day}", description={"suggested_value": current.get(str(day))}): TimeSelector()
@@ -195,7 +206,7 @@ class MorgenOptionsFlow(OptionsFlow):
         if user_input is not None:
             lines = (user_input.get(CONF_ITEMS) or "").splitlines()
             opts[CONF_ITEMS] = [line.strip() for line in lines if line.strip()]
-            return await self.async_step_init()
+            return await self._back_to_menu()
         schema = vol.Schema(
             {
                 vol.Optional(
@@ -229,7 +240,7 @@ class MorgenOptionsFlow(OptionsFlow):
                         "skip_if_cancelled": bool(user_input.get("skip_if_cancelled", True)),
                     },
                 ]
-                return await self.async_step_init()
+                return await self._back_to_menu()
         schema = vol.Schema(
             {
                 vol.Required("name"): TextSelector(),
@@ -251,11 +262,11 @@ class MorgenOptionsFlow(OptionsFlow):
     async def async_step_remove_rule(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         rules = self.options[CONF_RULES]
         if not rules:
-            return await self.async_step_init()
+            return await self._back_to_menu()
         if user_input is not None:
             drop = set(user_input.get("rules") or [])
             self.options[CONF_RULES] = [r for r in rules if r["id"] not in drop]
-            return await self.async_step_init()
+            return await self._back_to_menu()
         schema = vol.Schema(
             {
                 vol.Required("rules"): SelectSelector(
