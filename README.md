@@ -73,7 +73,7 @@ Die Stundenplan-Card ist nur eine Anzeige. Die Integration liest deshalb **diese
 
 | Du nutzt … | Vorgehen |
 |---|---|
-| **stundenplan-suite** (Stundenplan24, Schulmanager) | Den `*_woche`-Sensor der Suite als Stundenplan-Sensor wählen. Fertig. |
+| **stundenplan-suite** (Stundenplan24, Schulmanager) | Denselben `*_woche`-Sensor wählen, den du in der Stundenplan-Card unter *Datenquellen → Stundenplan Suite* eingestellt hast. Bei A/B-Wochen den Sensor nehmen, der die gewählte Woche selbst liefert (`rows_table`). Es wird immer die Woche gelesen, die der Sensor gerade anzeigt. |
 | **JSON-/REST-Sensor** | Den Sensor wählen. Enthält er die Stunden in einem Attribut mit `rows`/`cells`, wird es erkannt. |
 | **manuellen Plan in der Card** | Der Plan steckt in der Dashboard-Konfiguration und ist für Integrationen nicht lesbar. Nutze **Wochentags-Regeln** („Dienstag → Blockflöte“) oder pflege den Plan zusätzlich in einem Sensor. |
 
@@ -118,7 +118,10 @@ entity: sensor.max_status     # Pflicht
 title: Schulranzen            # optional
 ring_minutes: 60              # optional: Länge des Rings
 show_skip: true               # optional: Knopf „Keine Schule“
+layout: side                  # optional: side = Uhr links, Liste rechts (Standard) | stacked = untereinander
 ```
+
+Die Card zeigt die Uhr links und die Liste rechts. Erst bei sehr schmalen Karten (unter ca. 400 px) stapelt sie sich automatisch, mit `layout: stacked` immer.
 
 Ein Tipp auf „Abfahrt 07:30 Uhr“ öffnet die Zeit-Entität zum Ändern. Ein komplettes Beispiel mit der
 Stundenplan-Card steht in `examples/dashboard.yaml`, Automationen (Erinnerung bei unvollständigem Ranzen,

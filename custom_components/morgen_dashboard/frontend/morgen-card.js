@@ -7,6 +7,7 @@
  *   title: Schulranzen               # optional
  *   ring_minutes: 60                 # optional: Länge des Countdown-Rings
  *   show_skip: true                  # optional: Knopf "Keine Schule"
+ *   layout: side                     # optional: side (Uhr links, Liste rechts) | stacked (untereinander)
  */
 const MORGEN_CARD_VERSION = "0.1.0";
 const RING_RADIUS = 52;
@@ -22,12 +23,15 @@ const STATUS_COLOR = {
 
 const STYLE = `
   :host { display: block; }
-  ha-card { padding: 20px; }
-  .wrap { display: flex; flex-wrap: wrap; gap: 24px 32px; align-items: flex-start; }
+  ha-card { display: block; padding: 20px; container: card / inline-size; }
+  .wrap { display: flex; flex-wrap: nowrap; gap: 20px 28px; align-items: flex-start; }
 
-  /* Uhr */
-  .clock { flex: 0 0 auto; width: 176px; margin: 0 auto; text-align: center; }
-  .ring { position: relative; width: 176px; height: 176px; }
+  /* Uhr (links) */
+  .clock {
+    flex: 0 0 clamp(124px, 34%, 176px); min-width: 0; text-align: center;
+    container: clock / inline-size;
+  }
+  .ring { position: relative; width: 100%; aspect-ratio: 1; }
   .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
   .ring circle { fill: none; stroke-width: 9; }
   .ring .track { stroke: color-mix(in srgb, var(--primary-text-color) 10%, transparent); }
@@ -41,11 +45,11 @@ const STYLE = `
     align-items: center; justify-content: center; gap: 2px;
   }
   .big {
-    font-size: 40px; font-weight: 300; line-height: 1; letter-spacing: -0.5px;
+    font-size: clamp(26px, 23cqw, 40px); font-weight: 300; line-height: 1; letter-spacing: -0.5px;
     font-variant-numeric: tabular-nums; color: var(--primary-text-color);
   }
-  .big.word { font-size: 34px; font-weight: 400; }
-  .unit { font-size: 13px; color: var(--secondary-text-color); }
+  .big.word { font-size: clamp(22px, 19cqw, 34px); font-weight: 400; }
+  .unit { font-size: clamp(10.5px, 7.5cqw, 13px); color: var(--secondary-text-color); text-align: center; }
   .depart {
     margin-top: 12px; padding: 6px 12px; border: 0; border-radius: 10px; cursor: pointer;
     background: none; color: var(--primary-text-color); font: inherit; font-size: 15px; font-weight: 500;
@@ -60,7 +64,8 @@ const STYLE = `
   .skip:hover { color: var(--primary-text-color); border-color: var(--secondary-text-color); }
 
   /* Checkliste */
-  .pack { flex: 1 1 280px; min-width: 0; }
+  /* Checkliste (rechts) */
+  .pack { flex: 1 1 0; min-width: 0; }
   .pack header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
   h2 { margin: 0; font-size: 20px; font-weight: 500; color: var(--primary-text-color); }
   .count { font-size: 14px; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }
@@ -103,6 +108,16 @@ const STYLE = `
   .note { padding: 14px 4px; color: var(--secondary-text-color); font-size: 14px; }
   .note.error { color: var(--error-color, #db4437); }
 
+  /* Sehr schmale Karten (oder layout: stacked): untereinander */
+  @container card (max-width: 400px) {
+    .wrap { flex-wrap: wrap; justify-content: center; }
+    .clock { flex: 0 0 176px; }
+    .pack { flex: 1 1 100%; }
+  }
+  .wrap.stacked { flex-wrap: wrap; justify-content: center; }
+  .wrap.stacked .clock { flex: 0 0 176px; }
+  .wrap.stacked .pack { flex: 1 1 100%; }
+
   @media (prefers-reduced-motion: reduce) {
     .ring .bar, .meter i, .row, .box { transition: none; }
   }
@@ -132,7 +147,8 @@ class MorgenCard extends HTMLElement {
     if (!config || !config.entity) {
       throw new Error("Bitte 'entity' angeben (der Status-Sensor des Kindes, z. B. sensor.max_status).");
     }
-    this._config = { ring_minutes: 60, show_skip: true, title: "Schulranzen", ...config };
+    this._config = { ring_minutes: 60, show_skip: true, title: "Schulranzen", layout: "side", ...config };
+    this._el?.wrap.classList.toggle("stacked", this._config.layout === "stacked");
     this._signature = "";
     if (this._hass) this._update();
   }
@@ -182,6 +198,7 @@ class MorgenCard extends HTMLElement {
         </div>
       </ha-card>`;
     this._el = {
+      wrap: root.querySelector(".wrap"),
       ring: root.querySelector(".ring"),
       bar: root.querySelector(".bar"),
       big: root.querySelector(".big"),
